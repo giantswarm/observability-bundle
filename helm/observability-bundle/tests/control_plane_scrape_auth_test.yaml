@@ -1,0 +1,84 @@
+suite: control-plane scrape auth
+templates:
+  - templates/helmreleases.yaml
+release:
+  name: observability-bundle
+  namespace: org-test
+set:
+  clusterID: test
+tests:
+  - it: does not patch the kube-prometheus-stack HelmRelease when it shares the alloy-metrics namespace
+    documentSelector:
+      path: spec.releaseName
+      value: kube-prometheus-stack
+      matchMany: true
+    asserts:
+      - isKind:
+          of: HelmRelease
+      - notExists:
+          path: spec.postRenderers
+
+  - it: moves the control-plane ServiceMonitors to the alloy-metrics namespace when kube-prometheus-stack runs elsewhere
+    set:
+      apps.kubePrometheusStack.namespace: monitoring
+    documentSelector:
+      path: spec.releaseName
+      value: kube-prometheus-stack
+      matchMany: true
+    asserts:
+      - isKind:
+          of: HelmRelease
+      - equal:
+          path: spec.postRenderers
+          value:
+            - kustomize:
+                patches:
+                  - target:
+                      group: monitoring.coreos.com
+                      kind: ServiceMonitor
+                      name: ".*-(kubelet|apiserver|kube-controller-manager|kube-scheduler)"
+                    patch: |
+                      - op: replace
+                        path: /metadata/namespace
+                        value: kube-system
+
+  - it: does not patch the alloy-metrics HelmRelease when kube-prometheus-stack runs elsewhere
+    set:
+      apps.kubePrometheusStack.namespace: monitoring
+    documentSelector:
+      path: spec.releaseName
+      value: alloy-metrics
+      matchMany: true
+    asserts:
+      - isKind:
+          of: HelmRelease
+      - notExists:
+          path: spec.postRenderers
+
+  - it: does not patch the kube-prometheus-stack HelmRelease when a secretName is set
+    set:
+      apps.kubePrometheusStack.namespace: monitoring
+      userConfig.kubePrometheusStack.configMap.values.global.controlPlaneScrapeAuth.secretName: my-scrape-token
+    documentSelector:
+      path: spec.releaseName
+      value: kube-prometheus-stack
+      matchMany: true
+    asserts:
+      - isKind:
+          of: HelmRelease
+      - notExists:
+          path: spec.postRenderers
+
+  - it: does not patch the kube-prometheus-stack HelmRelease when another ServiceAccount authenticates
+    set:
+      apps.kubePrometheusStack.namespace: monitoring
+      userConfig.kubePrometheusStack.configMap.values.global.controlPlaneScrapeAuth.serviceAccountName: my-agent
+    documentSelector:
+      path: spec.releaseName
+      value: kube-prometheus-stack
+      matchMany: true
+    asserts:
+      - isKind:
+          of: HelmRelease
+      - notExists:
+          path: spec.postRenderers
