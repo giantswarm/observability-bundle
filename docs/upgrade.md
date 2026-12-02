@@ -79,6 +79,9 @@ metadata:
   namespace: clusterID
 ```
 
+The bundle creates the kubelet, API server, controller manager and scheduler ServiceMonitors in the alloy-metrics namespace (`kube-system`).
+These ServiceMonitors authenticate with the `alloy-metrics-token` Secret in that namespace.
+
 #### Grafana users
 
 If you are using grafana with persistence enabled, you will need to be careful not to lose your data.
