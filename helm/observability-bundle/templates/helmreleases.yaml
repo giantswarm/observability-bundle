@@ -55,6 +55,9 @@ spec:
       remediateLastFailure: false
   {{- if eq $key "kubePrometheusStack" }}
   {{- with include "kubePrometheusStack.controlPlaneServiceMonitorsNamespace" $ }}
+  {{- /* The name regex lists the ServiceMonitors that authenticate with the Secret from the
+         `giantswarm.controlPlaneScrapeAuth.secretName` helper of kube-prometheus-stack-app.
+         Update it when a kube-prometheus-stack upgrade changes that list. */}}
   postRenderers:
   - kustomize:
       patches:
