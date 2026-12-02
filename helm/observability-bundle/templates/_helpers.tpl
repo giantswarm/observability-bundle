@@ -48,6 +48,22 @@ helm.sh/chart: {{ include "chart" . | quote }}
 {{- end -}}
 
 {{/*
+Namespace the kubelet and control-plane ServiceMonitors of kube-prometheus-stack must live in:
+the alloy-metrics namespace, when kube-prometheus-stack runs in another namespace and
+authenticates with the alloy-metrics token Secret. A ServiceMonitor reads Secrets only from
+its own namespace. Empty otherwise.
+*/}}
+{{- define "kubePrometheusStack.controlPlaneServiceMonitorsNamespace" -}}
+{{- $kps := .Values.apps.kubePrometheusStack -}}
+{{- $alloy := .Values.apps.alloyMetrics -}}
+{{- $userConfig := (.Values.userConfig).kubePrometheusStack | default dict -}}
+{{- $auth := merge (dict) (dig "secret" "values" "global" "controlPlaneScrapeAuth" (dict) $userConfig) (dig "configMap" "values" "global" "controlPlaneScrapeAuth" (dict) $userConfig) -}}
+{{- if and $alloy.enabled (ne $kps.namespace $alloy.namespace) (not $auth.secretName) (eq ($auth.serviceAccountName | default "") $alloy.appName) -}}
+{{- $alloy.namespace -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Since the Helm values merging won't concatenate nested lists, we need to do it manually.
 This helper will merge the KSM custom resources configuration defined in the release values with the ones in the ksm-configuration folder.
 */}}
