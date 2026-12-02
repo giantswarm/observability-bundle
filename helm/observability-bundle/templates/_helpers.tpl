@@ -52,12 +52,26 @@ Namespace the kubelet and control-plane ServiceMonitors of kube-prometheus-stack
 the alloy-metrics namespace, when kube-prometheus-stack runs in another namespace and
 authenticates with the alloy-metrics token Secret. A ServiceMonitor reads Secrets only from
 its own namespace. Empty otherwise.
+The helper reads only the bundle's userConfig values: it does not see settings made through
+extraConfigs. A non-empty Secret value takes precedence over the ConfigMap value.
 */}}
 {{- define "kubePrometheusStack.controlPlaneServiceMonitorsNamespace" -}}
 {{- $kps := .Values.apps.kubePrometheusStack -}}
 {{- $alloy := .Values.apps.alloyMetrics -}}
 {{- $userConfig := (.Values.userConfig).kubePrometheusStack | default dict -}}
-{{- $auth := merge (dict) (dig "secret" "values" "global" "controlPlaneScrapeAuth" (dict) $userConfig) (dig "configMap" "values" "global" "controlPlaneScrapeAuth" (dict) $userConfig) -}}
+{{- $auth := dict -}}
+{{- range $source := list "secret" "configMap" -}}
+{{- /* A source with a non-map value at any level provides no auth settings. */ -}}
+{{- $level := $userConfig -}}
+{{- range $key := list $source "values" "global" "controlPlaneScrapeAuth" -}}
+{{- if kindIs "map" $level -}}
+{{- $level = get $level $key -}}
+{{- end -}}
+{{- end -}}
+{{- if kindIs "map" $level -}}
+{{- $auth = merge $auth $level -}}
+{{- end -}}
+{{- end -}}
 {{- if and $alloy.enabled (ne $kps.namespace $alloy.namespace) (not $auth.secretName) (eq ($auth.serviceAccountName | default "") $alloy.appName) -}}
 {{- $alloy.namespace -}}
 {{- end -}}
