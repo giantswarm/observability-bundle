@@ -53,7 +53,8 @@ the alloy-metrics namespace, when kube-prometheus-stack runs in another namespac
 authenticates with the alloy-metrics token Secret. A ServiceMonitor reads Secrets only from
 its own namespace. Empty otherwise.
 The helper reads only the bundle's userConfig values: it does not see settings made through
-extraConfigs. A non-empty Secret value takes precedence over the ConfigMap value.
+extraConfigs. A Secret value takes precedence over the ConfigMap value, even when it is empty,
+as in the Flux values merge.
 */}}
 {{- define "kubePrometheusStack.controlPlaneServiceMonitorsNamespace" -}}
 {{- $kps := .Values.apps.kubePrometheusStack -}}
@@ -69,7 +70,11 @@ extraConfigs. A non-empty Secret value takes precedence over the ConfigMap value
 {{- end -}}
 {{- end -}}
 {{- if kindIs "map" $level -}}
-{{- $auth = merge $auth $level -}}
+{{- range $field := list "secretName" "serviceAccountName" -}}
+{{- if and (hasKey $level $field) (not (hasKey $auth $field)) -}}
+{{- $_ := set $auth $field (get $level $field) -}}
+{{- end -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 {{- if and $alloy.enabled (ne $kps.namespace $alloy.namespace) (not $auth.secretName) (eq ($auth.serviceAccountName | default "") $alloy.appName) -}}
