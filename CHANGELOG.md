@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-07
+
 ### Added
 
 - Add the `bundle.giantswarm.io/member-chart` label with the chart name to each member `OCIRepository`, so a member can be found by label.
@@ -793,7 +795,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `app.giantswarm.io` label group was changed to `application.giantswarm.io`
 
-[Unreleased]: https://github.com/giantswarm/observability-bundle/compare/v3.9.0...HEAD
+[Unreleased]: https://github.com/giantswarm/observability-bundle/compare/v3.10.0...HEAD
+[3.10.0]: https://github.com/giantswarm/observability-bundle/compare/v3.9.0...v3.10.0
 [3.9.0]: https://github.com/giantswarm/observability-bundle/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/giantswarm/observability-bundle/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/giantswarm/observability-bundle/compare/v3.6.0...v3.7.0
