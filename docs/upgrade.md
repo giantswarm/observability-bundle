@@ -79,6 +79,10 @@ metadata:
   namespace: clusterID
 ```
 
+When kube-prometheus-stack runs outside the alloy-metrics namespace (`kube-system`), the bundle creates the kubelet, API server, controller manager and scheduler ServiceMonitors in the alloy-metrics namespace.
+These ServiceMonitors authenticate with the `alloy-metrics-token` Secret in that namespace.
+The bundle keeps these ServiceMonitors in the kube-prometheus-stack namespace when `userConfig.kubePrometheusStack` sets `global.controlPlaneScrapeAuth.secretName` or another `global.controlPlaneScrapeAuth.serviceAccountName`.
+
 #### Grafana users
 
 If you are using grafana with persistence enabled, you will need to be careful not to lose your data.
