@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add the `bundle.giantswarm.io/member-chart` label with the chart name to each member `OCIRepository`, so a member can be found by label.
 
+### Removed
+
+- Remove the kube-proxy ServiceMonitor from `kube-prometheus-stack`.
+
 ## [3.9.0] - 2026-11-20
 
 ### Added
