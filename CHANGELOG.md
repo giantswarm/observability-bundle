@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add the `bundle.giantswarm.io/member-chart` label with the chart name to each member `OCIRepository`, so a member can be found by label.
 
+### Changed
+
+- Update architect to v10.20.0 (giantswarm/observability-bundle#540)
+- Update `kube-prometheus-stack` to 25.0.1 (chart 93.5.0, Prometheus Operator v0.95.2).
+
 ## [3.9.0] - 2026-11-20
 
 ### Added
