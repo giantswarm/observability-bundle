@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-16
+
 ### Fixed
 
 - Collect kubelet, API server, controller manager and scheduler metrics when `kube-prometheus-stack` runs outside `kube-system`.
@@ -756,7 +758,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `app.giantswarm.io` label group was changed to `application.giantswarm.io`
 
-[Unreleased]: https://github.com/giantswarm/observability-bundle/compare/v3.5.0...HEAD
+[Unreleased]: https://github.com/giantswarm/observability-bundle/compare/v3.5.1...HEAD
+[3.5.1]: https://github.com/giantswarm/observability-bundle/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/giantswarm/observability-bundle/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/giantswarm/observability-bundle/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/giantswarm/observability-bundle/compare/v3.3.0...v3.3.1
