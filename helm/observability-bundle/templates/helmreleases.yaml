@@ -53,6 +53,24 @@ spec:
     remediation:
       retries: -1
       remediateLastFailure: false
+  {{- if eq $key "kubePrometheusStack" }}
+  {{- with include "kubePrometheusStack.controlPlaneServiceMonitorsNamespace" $ }}
+  {{- /* The name regex lists the ServiceMonitors that authenticate with the Secret from the
+         `giantswarm.controlPlaneScrapeAuth.secretName` helper of kube-prometheus-stack-app.
+         Update it when a kube-prometheus-stack upgrade changes that list. */}}
+  postRenderers:
+  - kustomize:
+      patches:
+      - target:
+          group: monitoring.coreos.com
+          kind: ServiceMonitor
+          name: ".*-(kubelet|apiserver|kube-controller-manager|kube-scheduler)"
+        patch: |
+          - op: replace
+            path: /metadata/namespace
+            value: {{ . }}
+  {{- end }}
+  {{- end }}
   {{- /* extraConfigs carry the App platform `priority` (1-150, default 25). App platform
          merges all configMaps then all secrets (secret always overrides configMap), ordering
          each kind by priority around the user-config slot (100). Flux merges valuesFrom in
