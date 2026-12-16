@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Update `kube-prometheus-stack` to 25.0.1 (chart 93.5.0, Prometheus Operator v0.95.2).
 
+### Fixed
+
+- Collect kubelet, API server, controller manager and scheduler metrics when `kube-prometheus-stack` runs outside `kube-system`.
+
 ## [3.9.0] - 2026-11-20
 
 ### Added
