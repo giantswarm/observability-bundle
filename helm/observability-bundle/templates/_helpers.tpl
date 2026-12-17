@@ -48,6 +48,41 @@ helm.sh/chart: {{ include "chart" . | quote }}
 {{- end -}}
 
 {{/*
+Namespace the kubelet and control-plane ServiceMonitors of kube-prometheus-stack must live in:
+the alloy-metrics namespace, when kube-prometheus-stack runs in another namespace and
+authenticates with the alloy-metrics token Secret. A ServiceMonitor reads Secrets only from
+its own namespace. Empty otherwise.
+The helper reads only the bundle's userConfig values: it does not see settings made through
+extraConfigs. A Secret value takes precedence over the ConfigMap value, even when it is empty,
+as in the Flux values merge.
+*/}}
+{{- define "kubePrometheusStack.controlPlaneServiceMonitorsNamespace" -}}
+{{- $kps := .Values.apps.kubePrometheusStack -}}
+{{- $alloy := .Values.apps.alloyMetrics -}}
+{{- $userConfig := (.Values.userConfig).kubePrometheusStack | default dict -}}
+{{- $auth := dict -}}
+{{- range $source := list "secret" "configMap" -}}
+{{- /* A source with a non-map value at any level provides no auth settings. */ -}}
+{{- $level := $userConfig -}}
+{{- range $key := list $source "values" "global" "controlPlaneScrapeAuth" -}}
+{{- if kindIs "map" $level -}}
+{{- $level = get $level $key -}}
+{{- end -}}
+{{- end -}}
+{{- if kindIs "map" $level -}}
+{{- range $field := list "secretName" "serviceAccountName" -}}
+{{- if and (hasKey $level $field) (not (hasKey $auth $field)) -}}
+{{- $_ := set $auth $field (get $level $field) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- if and $alloy.enabled (ne $kps.namespace $alloy.namespace) (not $auth.secretName) (eq ($auth.serviceAccountName | default "") $alloy.appName) -}}
+{{- $alloy.namespace -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Since the Helm values merging won't concatenate nested lists, we need to do it manually.
 This helper will merge the KSM custom resources configuration defined in the release values with the ones in the ksm-configuration folder.
 */}}
