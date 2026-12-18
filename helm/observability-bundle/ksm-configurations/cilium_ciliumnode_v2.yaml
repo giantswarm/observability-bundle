@@ -1,0 +1,41 @@
+# Lets the Cilium IPAM alerts tell whether a node in ENI mode runs with its
+# CiliumNodeConfig. Without one the agent leaves spec.ipam.min-allocate and
+# spec.ipam.pre-allocate unset, which reads as 0. One series per node.
+rbac:
+  - apiGroups:
+      - cilium.io
+    resources:
+      - ciliumnodes
+    verbs: ["list", "watch"]
+
+resources:
+  - groupVersionKind:
+      group: cilium.io
+      version: v2
+      kind: CiliumNode
+    metricNamePrefix: kube_cilium_node
+    labelsFromPath:
+      name:
+        - metadata
+        - name
+    metrics:
+      - name: ipam_min_allocate
+        help: IPs the node gets when it starts (spec.ipam.min-allocate), 0 when unset.
+        each:
+          type: Gauge
+          gauge:
+            path:
+              - spec
+              - ipam
+              - min-allocate
+            nilIsZero: true
+      - name: ipam_pre_allocate
+        help: Free IPs the operator keeps on the node (spec.ipam.pre-allocate), 0 when unset.
+        each:
+          type: Gauge
+          gauge:
+            path:
+              - spec
+              - ipam
+              - pre-allocate
+            nilIsZero: true

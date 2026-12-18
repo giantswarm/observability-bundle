@@ -1,0 +1,29 @@
+# Lets the Cilium IPAM alerts tell whether a cluster uses CiliumNodeConfigs.
+# One series per CiliumNodeConfig.
+rbac:
+  - apiGroups:
+      - cilium.io
+    resources:
+      - ciliumnodeconfigs
+    verbs: ["list", "watch"]
+
+resources:
+  - groupVersionKind:
+      group: cilium.io
+      version: v2
+      kind: CiliumNodeConfig
+    metricNamePrefix: kube_cilium_nodeconfig
+    metrics:
+      - name: info
+        help: Information about a CiliumNodeConfig.
+        each:
+          type: Info
+          info:
+            # name stays here: kube-state-metrics drops Info samples without labels of their own.
+            labelsFromPath:
+              name:
+                - metadata
+                - name
+              namespace:
+                - metadata
+                - namespace
