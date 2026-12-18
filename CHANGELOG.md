@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- KSM custom resource state: Add `min-allocate` and `pre-allocate` of each `CiliumNode` and an info metric for `CiliumNodeConfig`, to alert on ENI nodes that run with Cilium's default IP pre-allocation.
+
 ## [3.10.0] - 2026-12-17
 
 ### Added
