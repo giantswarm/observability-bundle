@@ -1,0 +1,29 @@
+suite: kube-state-metrics sharding
+templates:
+  - templates/helmreleases.yaml
+release:
+  name: observability-bundle
+  namespace: org-test
+set:
+  clusterID: test
+tests:
+  - it: does not shard kube-state-metrics by default
+    documentSelector:
+      path: metadata.name
+      value: test-kube-prometheus-stack-user-values
+    asserts:
+      - isKind:
+          of: ConfigMap
+      - matchRegex:
+          path: data.values
+          pattern: "(?m)^  kube-state-metrics:\n    autosharding:\n      enabled: false$"
+      - matchRegex:
+          path: data.values
+          pattern: "(?m)^    replicas: 1$"
+
+  - it: rejects kube-state-metrics without replicas
+    set:
+      userConfig.kubePrometheusStack.configMap.values.kube-prometheus-stack.kube-state-metrics.replicas: 0
+    asserts:
+      - failedTemplate:
+          errorPattern: "kube-state-metrics/replicas"

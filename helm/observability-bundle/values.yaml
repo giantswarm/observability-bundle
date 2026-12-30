@@ -21,6 +21,13 @@ userConfig:
           grafana:
             enabled: false
           kube-state-metrics:
+            # To run kube-state-metrics as several shards, for clusters where a single pod serves
+            # more series than can be scraped in time, enable `autosharding` and raise `replicas`.
+            # See docs/kube-state-metrics-sharding.md first: where kube-state-metrics already runs,
+            # switching it needs a manual step, and a change can leave a short gap in its data.
+            autosharding:
+              enabled: false
+            replicas: 1
             networkPolicy:
               flavor: cilium
             prometheus:
