@@ -2,6 +2,16 @@ clusterID: ""
 managementCluster: ""
 organization: ""
 
+kubeStateMetrics:
+  # Run kube-state-metrics as a StatefulSet of `replicas` shards instead of one Deployment, for
+  # clusters where a single pod serves more series than can be scraped in time.
+  # When enabled, it overrides `autosharding` and `replicas` set through `userConfig`.
+  # See docs/kube-state-metrics-sharding.md before changing it: a change can leave a short gap in
+  # kube-state-metrics data.
+  sharding:
+    enabled: false
+    replicas: 2
+
 userConfig:
   kubePrometheusStack:
     configMap:

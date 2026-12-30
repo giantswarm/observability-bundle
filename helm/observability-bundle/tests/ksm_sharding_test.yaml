@@ -1,0 +1,66 @@
+suite: kube-state-metrics sharding
+templates:
+  - templates/helmreleases.yaml
+release:
+  name: observability-bundle
+  namespace: org-test
+set:
+  clusterID: test
+tests:
+  - it: does not shard kube-state-metrics by default
+    documentSelector:
+      path: metadata.name
+      value: test-kube-prometheus-stack-user-values
+    asserts:
+      - isKind:
+          of: ConfigMap
+      - notMatchRegex:
+          path: data.values
+          pattern: "(?m)^    (autosharding|replicas):"
+
+  - it: shards kube-state-metrics when sharding is enabled
+    set:
+      kubeStateMetrics.sharding.enabled: true
+      kubeStateMetrics.sharding.replicas: 5
+    documentSelector:
+      path: metadata.name
+      value: test-kube-prometheus-stack-user-values
+    asserts:
+      - matchRegex:
+          path: data.values
+          pattern: "(?m)^  kube-state-metrics:\n    autosharding:\n      enabled: true$"
+      - matchRegex:
+          path: data.values
+          pattern: "(?m)^    replicas: 5$"
+
+  - it: overrides the userConfig sharding values when sharding is enabled
+    set:
+      kubeStateMetrics.sharding.enabled: true
+      kubeStateMetrics.sharding.replicas: 5
+      userConfig.kubePrometheusStack.configMap.values.kube-prometheus-stack.kube-state-metrics.autosharding.enabled: false
+      userConfig.kubePrometheusStack.configMap.values.kube-prometheus-stack.kube-state-metrics.replicas: 10
+    documentSelector:
+      path: metadata.name
+      value: test-kube-prometheus-stack-user-values
+    asserts:
+      - matchRegex:
+          path: data.values
+          pattern: "(?m)^    autosharding:\n      enabled: true$"
+      - matchRegex:
+          path: data.values
+          pattern: "(?m)^    replicas: 5$"
+
+  - it: keeps the userConfig sharding values when sharding is disabled
+    set:
+      userConfig.kubePrometheusStack.configMap.values.kube-prometheus-stack.kube-state-metrics.autosharding.enabled: true
+      userConfig.kubePrometheusStack.configMap.values.kube-prometheus-stack.kube-state-metrics.replicas: 10
+    documentSelector:
+      path: metadata.name
+      value: test-kube-prometheus-stack-user-values
+    asserts:
+      - matchRegex:
+          path: data.values
+          pattern: "(?m)^    autosharding:\n      enabled: true$"
+      - matchRegex:
+          path: data.values
+          pattern: "(?m)^    replicas: 10$"
