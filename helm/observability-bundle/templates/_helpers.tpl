@@ -113,22 +113,6 @@ kube-prometheus-stack:
 {{- end -}}
 {{- end -}}
 
-{{/*
-The kube-prometheus-stack values that shard kube-state-metrics, from the bundle's
-`kubeStateMetrics.sharding` values. Empty when sharding is disabled, so that `autosharding` and
-`replicas` set through userConfig keep applying.
-*/}}
-{{- define "ksm.sharding" -}}
-{{- $sharding := (.Values.kubeStateMetrics).sharding | default dict -}}
-{{- if $sharding.enabled -}}
-kube-prometheus-stack:
-  kube-state-metrics:
-    autosharding:
-      enabled: true
-    replicas: {{ $sharding.replicas }}
-{{- end -}}
-{{- end -}}
-
 {{- /*
 sortedValuesFrom — reproduce the App platform's config merge order as a single
 Flux `valuesFrom` list (Flux merges the list top-to-bottom, later wins).

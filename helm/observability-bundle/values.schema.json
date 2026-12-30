@@ -221,23 +221,6 @@
         "clusterID": {
             "type": "string"
         },
-        "kubeStateMetrics": {
-            "type": "object",
-            "properties": {
-                "sharding": {
-                    "type": "object",
-                    "properties": {
-                        "enabled": {
-                            "type": "boolean"
-                        },
-                        "replicas": {
-                            "type": "integer",
-                            "minimum": 1
-                        }
-                    }
-                }
-            }
-        },
         "managementCluster": {
             "type": "string"
         },
@@ -302,6 +285,14 @@
                                                 "kube-state-metrics": {
                                                     "type": "object",
                                                     "properties": {
+                                                        "autosharding": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "enabled": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            }
+                                                        },
                                                         "networkPolicy": {
                                                             "type": "object",
                                                             "properties": {
@@ -339,6 +330,10 @@
                                                                     }
                                                                 }
                                                             }
+                                                        },
+                                                        "replicas": {
+                                                            "type": "integer",
+                                                            "minimum": 1
                                                         }
                                                     }
                                                 },

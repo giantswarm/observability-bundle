@@ -118,8 +118,7 @@ metadata:
 data:
   values: |
 {{- if eq $key "kubePrometheusStack" }}
-  {{- /* `merge` keeps the leftmost value, so both helpers take precedence over the user values. */}}
-  {{- (tpl (deepCopy .configMap.values | merge (include "ksm.customResources" $ | fromYaml) (include "ksm.sharding" $ | fromYaml) | toYaml | toString) $) | nindent 4 }}
+  {{- (tpl (deepCopy .configMap.values | merge (include "ksm.customResources" $ | fromYaml) | toYaml | toString) $) | nindent 4 }}
 {{- else }}
   {{- (tpl (.configMap.values | toYaml | toString) $) | nindent 4 }}
 {{- end }}

@@ -20,24 +20,23 @@ Pick `replicas` so that each shard stays below that number.
 
 ## How to enable it
 
-Set these values on the bundle:
+Set these kube-prometheus-stack values through the bundle's `userConfig`:
 
 ```yaml
-kubeStateMetrics:
-  sharding:
-    enabled: true
-    replicas: 5
+userConfig:
+  kubePrometheusStack:
+    configMap:
+      values:
+        kube-prometheus-stack:
+          kube-state-metrics:
+            autosharding:
+              enabled: true
+            replicas: 5
 ```
 
-The bundle passes them to kube-prometheus-stack as `kube-state-metrics.autosharding.enabled` and
-`kube-state-metrics.replicas`. kube-state-metrics then runs as a StatefulSet whose pods
-[split the series among themselves][automated-sharding].
-
-When `enabled` is `true`, these values override `autosharding` and `replicas` set for
-kube-state-metrics through `userConfig.kubePrometheusStack.configMap`. Values from
-`userConfig.kubePrometheusStack.secret`, or from an entry of `apps.kubePrometheusStack.extraConfigs`
-that is a Secret or has a priority above 100, are merged later and still win. When `enabled` is
-`false`, the bundle sets neither, and all of these apply as before.
+kube-state-metrics then runs as a StatefulSet whose pods
+[split the series among themselves][automated-sharding]. The bundle's defaults are
+`autosharding.enabled: false` and `replicas: 1`, a single Deployment pod.
 
 ## What to expect when changing it
 
