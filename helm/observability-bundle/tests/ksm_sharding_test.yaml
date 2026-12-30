@@ -64,3 +64,11 @@ tests:
       - matchRegex:
           path: data.values
           pattern: "(?m)^    replicas: 10$"
+
+  - it: rejects sharding with no replicas
+    set:
+      kubeStateMetrics.sharding.enabled: true
+      kubeStateMetrics.sharding.replicas: 0
+    asserts:
+      - failedTemplate:
+          errorPattern: "kubeStateMetrics/sharding/replicas"
